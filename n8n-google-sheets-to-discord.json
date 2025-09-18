@@ -1,0 +1,113 @@
+{
+  "name": "신규입사자 설문응답 workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1rROzadiFnFDhXBFXlLf-R_PWu7bnzFqOT_dDbFMr-XA/edit?pli=1&gid=1574808179#gid=1574808179",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "1574808179",
+          "mode": "id"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -256,
+        0
+      ],
+      "id": "a9fa6e45-fe32-4124-ad62-e521c6c8f9b3",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "evrKhGaI2MrVUEXv",
+          "name": "Google Sheets Trigger account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = items[0].json;\n\n// 메시지 생성\nlet message = `신규입사자 장비 설문 접수\\n\\n`;\nmessage += `팀명: ${data[\"팀명\"] || \"미입력\"}\\n\\n`;\nmessage += `설문 응답:\\n`;\n\n// 빈 값이 아닌 필드만 추가\nObject.entries(data).forEach(([key, value]) => {\n  if (value !== \"\" && key !== \"팀명\") {\n    message += `• ${key}: ${value}\\n`;\n  }\n});\n\nmessage += `\\n접수 시간: ${new Date().toLocaleString('ko-KR')}`;\n\nreturn [{json: {content: message}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -32,
+        0
+      ],
+      "id": "c45cced9-7760-4fe4-b730-5b7f10153eaa",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "authentication": "webhook",
+        "content": "={{ $json.content }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        192,
+        0
+      ],
+      "id": "c118428a-c7a5-436d-8d1b-359f0e2d7f4c",
+      "name": "Discord",
+      "webhookId": "c57dbcd7-5d56-443e-bbd1-09bfa0b16030",
+      "credentials": {
+        "discordWebhookApi": {
+          "id": "MN9blps7n8CD6FP3",
+          "name": "Discord Webhook account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Discord",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1b407378-36ac-4f09-bb25-4192f30f6386",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b83688d6d402fa4fbad8c6fb51edad6065ad442c759bda422cadae0db0f075d0"
+  },
+  "id": "Emah12ayiaacU2CH",
+  "tags": []
+}
